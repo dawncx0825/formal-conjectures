@@ -1,0 +1,31 @@
+name: Check Erdos statements on Lean 4.36
+on:
+  push:
+    branches: [verify-489-dec23]
+permissions:
+  contents: read
+jobs:
+  statements:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Load pinned Lean and Mathlib
+        run: |
+          df -h .
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          lake --version
+          lake exe cache get
+          df -h .
+      - name: Verify target modules and implications
+        run: |
+          sha256sum FormalConjectures/ErdosProblems/489.lean FormalConjectures/ErdosProblems/366.lean Check*.lean
+          lake --wfail build 'FormalConjectures.ErdosProblems.«489»' 'FormalConjectures.ErdosProblems.«366»'
+          for file in Check*.lean; do
+            lake env lean "$file"
+          done
