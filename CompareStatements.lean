@@ -23,7 +23,8 @@ noncomputable abbrev s (n : ℕ) : ℕ := Nat.nth Squarefree n
 noncomputable abbrev A (x : ℝ) : Finset ℕ :=
   (Finset.Icc 0 ⌊x⌋₊).preimage s (Nat.nth_injective
     (show Set.Infinite {n : ℕ | Squarefree n} from
-      Set.Infinite.mono (fun _ hp ↦ hp.squarefree) Nat.infinite_setOfPred_prime)).injOn
+      Set.Infinite.mono (s := {n : ℕ | n.Prime})
+        (fun _ hp ↦ hp.squarefree) Nat.infinite_setOfPred_prime)).injOn
 
 theorem check145 (h : ∀ α ≥ (0 : ℝ), ∃ β : ℝ,
       atTop.Tendsto (fun x : ℝ ↦ 1 / x * ∑ n ∈ A x, (s (n + 1) - s n : ℝ) ^ α) (𝓝 β)) :
